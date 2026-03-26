@@ -1,0 +1,23 @@
+# GPU / pyCUDA backend requirements
+# Install with:  pip install -r requirements_cuda.txt
+#
+# Prerequisites (install BEFORE pip packages):
+#   1. NVIDIA GPU with compute capability >= 3.5
+#   2. CUDA Toolkit 11.x or 12.x  – https://developer.nvidia.com/cuda-downloads
+#   3. Microsoft Visual C++ Build Tools (Windows) or gcc (Linux)
+#      (needed by pycuda JIT compiler)
+#
+# Install order matters on Windows:
+#   pip install pycuda        # pulls in the matching CUDA runtime wheel
+#   pip install scikit-cuda   # wraps cuFFT / cuBLAS etc.
+
+# ── CPU requirements (also needed) ───────────────────────────────────────────
+numpy>=1.21
+scipy>=1.7
+opencv-python>=4.5
+tqdm>=4.60
+matplotlib>=3.4
+
+# ── GPU-specific ─────────────────────────────────────────────────────────────
+pycuda>=2022.1
+scikit-cuda>=0.5.3

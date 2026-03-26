@@ -8,12 +8,21 @@ import h5py
 import glob
 import numpy as np
 from tqdm import tqdm
-from scipy import signal 
 from natsort import natsorted
 import matplotlib.pyplot as plt
 
 
-def compress_and_save_to_hdf5(volume, file_path_saving):
+def compress_and_save_to_hdf5(volume: np.array, file_path_saving: str) -> None:
+    """
+    Compresses the given volume data and saves it to an HDF5 file.
+
+    Args:
+        volume: The volume data to be compressed and saved.
+        file_path_saving: The file path where the compressed data will be saved.
+
+    Returns:
+        None
+    """
     # Create an HDF5 file for writing
     file_path_hdf5_saving = file_path_saving[:-4] + ".hdf5"
     with h5py.File(file_path_hdf5_saving, 'w') as hf:
@@ -27,12 +36,34 @@ def compress_and_save_to_hdf5(volume, file_path_saving):
         
 
 def load_entire_volume_from_binary(path: str, dims: tuple, dtype: np.dtype=np.uint8) -> np.array:
+    """
+    Load an entire volume from a binary file.
+
+    Args:
+        path (str): The path to the binary file.
+        dims (tuple): The dimensions of the volume.
+        dtype (np.dtype, optional): The data type of the volume. Defaults to np.uint8.
+
+    Returns:
+        np.array: The loaded volume as a NumPy array.
+    """
     with open(path, 'rb') as f:
         vol = np.fromfile(f, dtype=dtype).reshape(dims)
-    return vol 
+    return vol
 
 
-def stack_n_numpy_arrays(file_list: str, dims: tuple):
+def stack_n_numpy_arrays(file_list: str, dims: tuple) -> np.array:
+    """
+    Stack multiple numpy arrays from a list of files into a single list.
+
+    Args:
+        file_list (str): A list of file paths.
+        dims (tuple): The dimensions of the numpy arrays.
+
+    Returns:
+        list: A list containing the stacked numpy arrays.
+
+    """
     # Initialize an empty list to hold the arrays
     stacked_arrays = []
     # Iterate through the arrays and add them to the list
@@ -44,25 +75,27 @@ def stack_n_numpy_arrays(file_list: str, dims: tuple):
     return stacked_arrays
 
 
-def run():
+def run() -> None:
+    """
+    Compresses and saves OCT volumes to HDF5 format.
     
-    main_file_dir = [
-        r"D:\VolumeRegistration\Eye1_M3_RawVols",
-        r"D:\VolumeRegistration\Eye1_M4_RawVols",
-        r"D:\VolumeRegistration\Eye1_M5_RawVols",
-        r"D:\VolumeRegistration\Eye2_M1_RawVols",
-        r"D:\VolumeRegistration\Eye2_M2_RawVols",
-        r"D:\VolumeRegistration\Eye2_M3_RawVols",
-        r"D:\VolumeRegistration\Eye2_M4_RawVols",
-        r"D:\VolumeRegistration\Eye2_M5_RawVols"
+    This function takes a list of directories containing OCT volumes in binary format (*.bin),
+    compresses each volume, and saves it in HDF5 format. The compressed volumes replace the original
+    binary files.
+    """
+    
+    main_file_dirs = [
+        r"D:\Frankeneye\0\NaCl_10Perc",
+        r"D:\Frankeneye\0\PBSt",
+        r"D:\Frankeneye\0\Water"
     ]
     
     # create list of all *.bin volumes that are to be compressed and replaced
-    for b_file in main_file_dir:
+    for b_file in main_file_dirs:
         files = glob.glob(b_file + "/*.bin")
         files = natsorted(files)
         for file in tqdm(files):
-            volume = load_entire_volume_from_binary(file, (694,391,391))
+            volume = load_entire_volume_from_binary(file, (2700,700,700))
             compress_and_save_to_hdf5(volume, file)
 
 
